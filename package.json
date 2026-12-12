@@ -1,0 +1,13 @@
+{
+  "name": "data-bot",
+  "version": "2.0.0",
+  "description": "DATA BOT — Local-first & multi-provider AI studio (Gemini, ChatGPT, Claude, Ollama, ComfyUI)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
