@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DATA BOT</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <div id="dropOverlay" class="drop-overlay" hidden>
+    <div class="drop-box">
+      <div class="drop-icon">📂</div>
+      <h3>Drop files or images into DATA BOT</h3>
+      <p>Images (PNG/JPG/WebP), CSV, JSON, Markdown, or code</p>
+    </div>
+  </div>
+
+  <!-- Left Gemini-Style Navigation Drawer -->
+  <aside id="sidebar" class="drawer" aria-label="Navigation">
+    <div class="drawer-head">
+      <span class="drawer-brand">DATA BOT</span>
+      <div class="drawer-head-actions">
+        <button type="button" id="toggleSearchBtn" class="icon-circle" title="Search chats (Ctrl+K)" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button type="button" id="closeSidebar" class="icon-circle" title="Close menu" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="searchWrap" class="drawer-search" hidden>
+      <input id="search" type="search" placeholder="Search chats &amp; notebooks..." aria-label="Search chat history">
+    </div>
+
+    <nav class="drawer-nav" aria-label="Workspace tools">
+      <button type="button" class="nav-item" data-mode="chat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Assistant</span>
+      </button>
+
+      <button type="button" class="nav-item" data-mode="image">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L6 18"/></svg>
+        <span>Images</span>
+      </button>
+
+      <button type="button" class="nav-item" data-mode="code">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg>
+        <span>Coding</span>
+      </button>
+
+      <button type="button" class="nav-item" data-mode="data">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 4 3 5-6"/></svg>
+        <span>Data Lab</span>
+      </button>
+
+      <button type="button" class="nav-item" id="openCustomise">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        <span>Customise</span>
+      </button>
+
+      <button type="button" class="nav-item" data-mode="translate">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+        <span>Translate</span>
+      </button>
+    </nav>
+
+    <div class="notebooks-pill">Notebooks</div>
+
+    <button type="button" class="nav-item new-nb-btn" id="newNotebook">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>New notebook</span>
+    </button>
+
+    <div id="history" class="history-list" aria-label="Notebooks and chats"></div>
+
+    <div class="drawer-foot">
+      <button type="button" id="openSetup" class="foot-gear" title="AI Providers &amp; Settings" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.82-.33 1.7 1.7 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.51 1.7 1.7 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .33-1.82 1.7 1.7 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.51-1 1.7 1.7 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.82.33H9a1.7 1.7 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.3.13.62.2.95.2H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+      </button>
+
+      <button type="button" id="new" class="chat-pill-cta">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Chat</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Minimalist Canvas -->
+  <main class="canvas">
+    <header class="top-minimal">
+      <div class="top-left">
+        <button type="button" id="toggleSidebar" class="menu-lines" title="Open menu" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 15h10"/></svg>
+        </button>
+
+        <!-- ChatGPT / Gemini / Claude Style Model Switcher -->
+        <div class="brain-wrap">
+          <button type="button" id="brainBtn" class="brain-pill" title="Switch AI Brain (Gemini, ChatGPT, Claude, Ollama)">
+            <span id="brainLabel">Smart Engine</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="brainMenu" class="brain-menu" hidden></div>
+        </div>
+
+        <div id="modeChipGroup" class="top-mode-pills">
+          <span id="activeModeTag" class="soft-pill" hidden>Assistant</span>
+          <select id="codeLang" class="mini-select" data-for="code" aria-label="Language" hidden>
+            <option>HTML/CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>React</option><option>SQL</option><option>Go</option><option>Rust</option><option>Java</option><option>C++</option>
+          </select>
+          <select id="lang" class="mini-select" data-for="voice translate" aria-label="Target language" hidden></select>
+          <select id="size" class="mini-select" data-for="image" aria-label="Image size" hidden>
+            <option>1024x1024</option><option>768x1280</option><option>1280x768</option><option>512x512</option>
+          </select>
+          <select id="style" class="mini-select" data-for="image" aria-label="Image style" hidden>
+            <option>Realistic</option><option>Cinematic</option><option>3D render</option><option>Anime</option><option>Illustration</option><option>Logo</option><option>Poster</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button type="button" id="toggleArtifactBtn" class="soft-pill" hidden title="Toggle Artifacts Split View">◧ Artifact</button>
+        <button type="button" id="regen" class="icon-circle" title="Regenerate last reply" aria-label="Regenerate" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button type="button" id="tempChatBtn" class="icon-circle" title="Temporary Chat (Incognito — not saved)" aria-label="Temporary Chat" aria-pressed="false">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v11l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V10a8 8 0 0 0-8-8Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="contextBadges" class="context-badges" hidden>
+      <span id="ctxTempMode" class="ctx-pill temp-pill" hidden>👻 Temporary Chat (Not Saved)</span>
+      <span id="ctxDataset" class="ctx-pill" hidden></span>
+      <span id="ctxUrl" class="ctx-pill" hidden></span>
+    </div>
+
+    <section id="log" class="chat-stream" aria-live="polite"></section>
+
+    <!-- Bottom Floating Pill Composer -->
+    <footer class="composer-dock">
+      <div id="slashMenu" class="slash-menu" hidden></div>
+      <div id="plusMenu" class="plus-menu" hidden>
+        <button type="button" id="pmAttach">📎 Attach file, CSV, JSON, or image</button>
+        <button type="button" id="pmSampleCsv">📊 Load sample dataset</button>
+        <button type="button" id="pmUrl">🌐 Fetch webpage URL</button>
+        <button type="button" id="pmDeepThink">🧠 Toggle Deep Reasoning prompt</button>
+        <button type="button" id="pmCustomise">⚙ Customise Persona &amp; Name</button>
+        <button type="button" id="pmProviders">🔑 Connect Gemini / ChatGPT / Claude</button>
+        <button type="button" id="pmExport">⬇ Export conversation (MD)</button>
+      </div>
+
+      <div id="attachmentChip" class="attachment-chip" hidden>
+        <img id="attachmentThumb" class="attach-thumb" alt="" hidden>
+        <span id="attachmentName"></span>
+        <button type="button" id="analyzeNow" class="mini-action" hidden>Analyze</button>
+        <button type="button" id="clearAttachment" class="mini-close" aria-label="Remove">✕</button>
+      </div>
+
+      <form id="form" class="pill-composer">
+        <input type="file" id="file" accept=".txt,.md,.csv,.tsv,.json,.js,.ts,.py,.html,.css,.sql,.log,.xml,.yaml,.yml,image/png,image/jpeg,image/webp" hidden>
+        <button type="button" id="plusBtn" class="pill-circle soft" title="Tools &amp; attachments" aria-label="Add attachment or tool">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+
+        <textarea id="text" rows="1" placeholder="Ask DATA BOT" aria-label="Ask DATA BOT"></textarea>
+
+        <button type="button" id="mic" class="pill-circle soft" title="Voice input" aria-label="Microphone">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+        </button>
+
+        <button type="submit" id="actionBtn" class="pill-circle dark-action" title="Voice conversation or Send" aria-label="Voice or Send">
+          <svg id="waveIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 10v4M9 7v10M13 4v16M17 7v10M21 10v4"/></svg>
+          <svg id="sendIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <svg id="stopIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
+        </button>
+      </form>
+    </footer>
+  </main>
+
+  <!-- Claude-Style Split Artifacts Panel -->
+  <aside id="artifactPane" class="artifact-pane" hidden aria-label="Interactive Artifact Viewer">
+    <div class="artifact-head">
+      <div>
+        <strong id="artifactTitle">Live Artifact</strong>
+        <small id="artifactLang" class="muted"></small>
+      </div>
+      <div class="artifact-controls">
+        <button type="button" id="artTabPreview" class="art-tab on">Preview</button>
+        <button type="button" id="artTabCode" class="art-tab">Code</button>
+        <button type="button" id="artVpBtn" class="art-tab" title="Toggle Mobile/Desktop width">📱</button>
+        <button type="button" id="artCopyBtn" class="art-tab">Copy</button>
+        <button type="button" id="artDownloadBtn" class="art-tab">⬇</button>
+        <button type="button" id="closeArtifact" class="icon-circle" aria-label="Close artifact">✕</button>
+      </div>
+    </div>
+    <div id="artifactBody" class="artifact-body">
+      <div id="artifactPreviewWrap" class="artifact-preview-wrap">
+        <iframe id="artifactFrame" class="artifact-frame" sandbox="allow-scripts" title="Artifact Preview"></iframe>
+      </div>
+      <pre id="artifactCode" class="artifact-code" hidden></pre>
+    </div>
+  </aside>
+
+  <!-- Customise & Context Modal -->
+  <dialog id="customiseModal" class="modal" aria-labelledby="customiseTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="customiseTitle">Customise DATA BOT</h2>
+          <p class="muted">Personalize greeting, persona, tuning, web grounding, and datasets.</p>
+        </div>
+        <button type="button" id="closeCustomise" class="icon-circle" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="field">
+          <label for="displayNameInput">Your Name (Greeting)</label>
+          <input type="text" id="displayNameInput" placeholder="e.g. Ketharnath">
+        </div>
+
+        <div class="field">
+          <label for="personaSelect">Bot Persona</label>
+          <select id="personaSelect">
+            <option value="strategist">General Strategist</option>
+            <option value="architect">Senior Code Architect</option>
+            <option value="analyst">Data &amp; Math Analyst</option>
+            <option value="creative">Creative Director</option>
+            <option value="concise">Concise Executive</option>
+            <option value="custom">Custom Instructions</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="systemPromptInput">System Instructions</label>
+          <textarea id="systemPromptInput" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="tempRange">Temperature: <strong id="tempVal">0.7</strong></label>
+          <input type="range" id="tempRange" min="0" max="1.5" step="0.1" value="0.7">
+        </div>
+
+        <div class="field">
+          <label for="ctxSelect">Context Window (Ollama)</label>
+          <select id="ctxSelect">
+            <option value="4096">4K tokens</option>
+            <option value="8192" selected>8K tokens</option>
+            <option value="16384">16K tokens</option>
+            <option value="32768">32K tokens</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="voice">Speech Voice &amp; Speed (<span id="rateVal">1.0x</span>)</label>
+          <div class="inline-row">
+            <select id="voice"></select>
+            <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="urlInput">Web Grounding (Fetch Public URL)</label>
+          <div class="inline-row">
+            <input type="url" id="urlInput" placeholder="https://example.com/article">
+            <button type="button" id="fetchUrlBtn" class="btn-solid">Fetch</button>
+            <button type="button" id="clearUrlBtn" class="btn-soft" hidden>Clear</button>
+          </div>
+          <small id="urlStatus" class="muted"></small>
+        </div>
+
+        <div class="field full">
+          <label>Dataset Inspector (CSV / JSON)</label>
+          <div class="inline-row">
+            <span id="datasetSummary" class="muted" style="flex:1">No dataset loaded.</span>
+            <button type="button" id="loadSampleCsv" class="btn-soft">Load Sample</button>
+            <button type="button" id="clearDatasetBtn" class="btn-soft" hidden>Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" id="theme" class="btn-soft">🌙 Dark Mode</button>
+        <button type="button" id="doneCustomise" class="btn-solid">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- AI Providers & Engine Diagnostics Modal -->
+  <dialog id="setupModal" class="modal" aria-labelledby="setupTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="setupTitle">Connect AI Brains (Gemini, ChatGPT, Claude, Ollama)</h2>
+          <p class="muted">Keys stay in your browser localStorage and stream securely through your local Node server.</p>
+        </div>
+        <button type="button" id="closeSetup" class="icon-circle" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="field">
+          <label for="providerSelect">Active AI Provider</label>
+          <select id="providerSelect">
+            <option value="auto">Auto (Ollama if online, else Smart Engine)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI (ChatGPT)</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="ollama">Local Ollama</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="model">Model Name</label>
+          <select id="model"></select>
+        </div>
+
+        <div class="field full">
+          <label for="geminiKeyInput">Google Gemini API Key</label>
+          <input type="password" id="geminiKeyInput" placeholder="AIza... (optional)">
+        </div>
+
+        <div class="field">
+          <label for="openaiKeyInput">OpenAI API Key (ChatGPT)</label>
+          <input type="password" id="openaiKeyInput" placeholder="sk-... (optional)">
+        </div>
+
+        <div class="field">
+          <label for="anthropicKeyInput">Anthropic API Key (Claude)</label>
+          <input type="password" id="anthropicKeyInput" placeholder="sk-ant-... (optional)">
+        </div>
+      </div>
+
+      <div class="engine-grid" style="margin-top:12px">
+        <div class="engine-card">
+          <div class="engine-row">
+            <strong>Ollama (Local Free)</strong>
+            <span id="modalOllamaBadge" class="badge offline">Offline</span>
+          </div>
+          <p class="muted" id="modalOllamaInfo">http://127.0.0.1:11434</p>
+          <pre class="cmd-block">ollama pull qwen2.5:7b</pre>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-row">
+            <strong>ComfyUI (Local Images)</strong>
+            <span id="modalComfyBadge" class="badge offline">Offline</span>
+          </div>
+          <p class="muted" id="modalComfyInfo">http://127.0.0.1:8188</p>
+          <p class="muted">Put SDXL checkpoint in <code>models/checkpoints</code>.</p>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="previewToggle" checked>
+        <span>Use built-in Smart Engine (coding templates, math, CSV lab, offline answers) when no API/Ollama is active</span>
+      </label>
+
+      <div class="modal-foot">
+        <button type="button" id="themeSetupBtn" class="btn-soft">🌙 Dark Mode</button>
+        <button type="button" id="refreshEngines" class="btn-solid">Save &amp; Refresh</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Command Palette -->
+  <dialog id="cmdModal" class="modal cmd-modal" aria-label="Command Palette">
+    <div class="modal-card cmd-card">
+      <input type="search" id="cmdSearch" placeholder="Search modes, commands, or threads..." aria-label="Command search">
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
